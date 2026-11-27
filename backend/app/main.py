@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 
 from app import experiments
-from app.screens import build_feed_screen
+from app.screens import build_feed_screen, build_item_screen
 
 app = FastAPI(title="Caravan")
 
@@ -22,6 +22,14 @@ def feed(category: str | None = None) -> dict:
         return build_feed_screen(category, experiment=experiments.enabled())
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"unknown category: {exc.args[0]}") from None
+
+
+@app.get("/screens/item")
+def item(id: str) -> dict:
+    try:
+        return build_item_screen(id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=f"unknown item: {exc.args[0]}") from None
 
 
 @app.get("/admin/experiment")

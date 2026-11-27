@@ -93,6 +93,86 @@ def _compact_item_card(item: dict) -> dict:
     }
 
 
+def build_item_screen(item_id: str) -> dict:
+    item = next((i for i in ITEMS if i["id"] == item_id), None)
+    if item is None:
+        raise KeyError(item_id)
+
+    children: list[dict] = [
+        {
+            "type": "image",
+            "imageUrl": item["image"],
+            "style": {"height": 220, "cornerRadius": 0},
+        },
+        {
+            "type": "card",
+            "children": [
+                {
+                    "type": "row",
+                    "style": {"spacing": 12},
+                    "children": [
+                        {
+                            "type": "column",
+                            "style": {"spacing": 4},
+                            "children": [
+                                {
+                                    "type": "text",
+                                    "text": item["title"],
+                                    "style": {"font": "headline"},
+                                },
+                                {
+                                    "type": "text",
+                                    "text": item["subtitle"],
+                                    "style": {"color": "secondary", "font": "caption"},
+                                },
+                            ],
+                        },
+                        {"type": "spacer"},
+                        {
+                            "type": "text",
+                            "text": item["price"],
+                            "style": {"font": "title", "weight": "bold", "color": "accent"},
+                        },
+                    ],
+                }
+            ],
+        },
+        {"type": "divider"},
+        {
+            "type": "card",
+            "children": [
+                {
+                    "type": "column",
+                    "style": {"spacing": 8},
+                    "children": [
+                        {"type": "text", "text": "Description", "style": {"font": "headline"}},
+                        {
+                            "type": "text",
+                            "text": item["description"],
+                            "style": {"color": "secondary", "font": "body"},
+                        },
+                    ],
+                }
+            ],
+        },
+        {
+            "type": "button",
+            "label": "Reveal phone",
+            "onTap": {
+                "type": "request",
+                "payload": {"kind": "reveal_phone", "itemId": item["id"]},
+            },
+        },
+    ]
+    if "badge" in item:
+        children.append({"type": "badge", "text": item["badge"]})
+    return {
+        "id": "item",
+        "title": item["title"],
+        "body": {"type": "column", "style": {"padding": 0, "spacing": 12}, "children": children},
+    }
+
+
 def build_feed_screen(category: str | None, experiment: bool = False) -> dict:
     if category is not None and category not in CATEGORIES:
         raise KeyError(category)

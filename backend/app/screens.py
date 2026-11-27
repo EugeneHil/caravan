@@ -30,10 +30,74 @@ def _item_card(item: dict) -> dict:
     return card
 
 
+def _promo_banner() -> dict:
+    return {
+        "type": "card",
+        "style": {"background": "accentSoft"},
+        "children": [
+            {
+                "type": "column",
+                "style": {"spacing": 6},
+                "children": [
+                    {"type": "badge", "text": "Experiment"},
+                    {
+                        "type": "text",
+                        "text": "Caravan Pro day: free delivery on everything today!",
+                        "style": {"font": "headline"},
+                    },
+                ],
+            }
+        ],
+    }
+
+
+def _compact_item_card(item: dict) -> dict:
+    """Card built purely from primitives — proves layout changes need no app update."""
+    return {
+        "type": "card",
+        "onTap": {"type": "navigate", "screen": "item", "params": {"id": item["id"]}},
+        "children": [
+            {
+                "type": "row",
+                "style": {"spacing": 12},
+                "children": [
+                    {
+                        "type": "image",
+                        "imageUrl": item["image"],
+                        "style": {"height": 96, "width": 96, "cornerRadius": 10},
+                    },
+                    {
+                        "type": "column",
+                        "style": {"spacing": 4},
+                        "children": [
+                            {
+                                "type": "text",
+                                "text": item["title"],
+                                "style": {"font": "body", "weight": "bold"},
+                            },
+                            {
+                                "type": "text",
+                                "text": item["price"],
+                                "style": {"color": "accent", "weight": "bold"},
+                            },
+                            {
+                                "type": "text",
+                                "text": item["subtitle"],
+                                "style": {"color": "secondary", "font": "caption"},
+                            },
+                        ],
+                    },
+                ],
+            }
+        ],
+    }
+
+
 def build_feed_screen(category: str | None, experiment: bool = False) -> dict:
     if category is not None and category not in CATEGORIES:
         raise KeyError(category)
 
+    card_builder = _compact_item_card if experiment else _item_card
     children: list[dict] = [
         {"type": "searchBar", "placeholder": "Search Caravan"},
         {
@@ -42,7 +106,9 @@ def build_feed_screen(category: str | None, experiment: bool = False) -> dict:
             "children": [_chip(c) for c in CATEGORIES],
         },
     ]
-    children.extend(_item_card(item) for item in ITEMS if category in (None, item["category"]))
+    if experiment:
+        children.append(_promo_banner())
+    children.extend(card_builder(item) for item in ITEMS if category in (None, item["category"]))
     return {
         "id": "feed",
         "title": "Caravan",

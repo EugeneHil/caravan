@@ -11,13 +11,26 @@
 		AA0000000000000000000002 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002; };
 		AA0000000000000000000003 /* ScreenContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000003; };
 		AA0000000000000000000004 /* CaravanEngine in Frameworks */ = {isa = PBXBuildFile; productRef = FF0000000000000000000002 /* CaravanEngine */; };
+		AA0000000000000000000005 /* CaravanUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000005; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EE0000000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = EE0000000000000000000002 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EE0000000000000000000001;
+			remoteInfo = Caravan;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		BB0000000000000000000001 /* CaravanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaravanApp.swift; sourceTree = "<group>"; };
 		BB0000000000000000000002 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		BB0000000000000000000003 /* ScreenContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenContainer.swift; sourceTree = "<group>"; };
 		BB0000000000000000000004 /* Caravan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Caravan.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000000000000000000005 /* CaravanUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaravanUITests.swift; sourceTree = "<group>"; };
+		BB0000000000000000000006 /* CaravanUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CaravanUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -36,6 +49,7 @@
 			isa = PBXGroup;
 			children = (
 				CC0000000000000000000002 /* App */,
+				CC0000000000000000000004 /* UITests */,
 				CC0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -54,8 +68,17 @@
 			isa = PBXGroup;
 			children = (
 				BB0000000000000000000004 /* Caravan.app */,
+				BB0000000000000000000006 /* CaravanUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CC0000000000000000000004 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000005 /* CaravanUITests.swift */,
+			);
+			path = UITests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -77,6 +100,22 @@
 			productReference = BB0000000000000000000004 /* Caravan.app */;
 			productType = "com.apple.product-type.application";
 		};
+		EE0000000000000000000003 /* CaravanUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 123400000000000000000007 /* Build configuration list for PBXNativeTarget "CaravanUITests" */;
+			buildPhases = (
+				DD0000000000000000000003 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EE0000000000000000000005 /* PBXTargetDependency */,
+			);
+			name = CaravanUITests;
+			productName = CaravanUITests;
+			productReference = BB0000000000000000000006 /* CaravanUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +127,10 @@
 				TargetAttributes = {
 					EE0000000000000000000001 = {
 						CreatedOnToolsVersion = 27.0;
+					};
+					EE0000000000000000000003 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = EE0000000000000000000001;
 					};
 				};
 			};
@@ -107,9 +150,18 @@
 			projectRoot = "";
 			targets = (
 				EE0000000000000000000001 /* Caravan */,
+				EE0000000000000000000003 /* CaravanUITests */,
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXTargetDependency section */
+		EE0000000000000000000005 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EE0000000000000000000001 /* Caravan */;
+			targetProxy = EE0000000000000000000004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXSourcesBuildPhase section */
 		DD0000000000000000000002 /* Sources */ = {
@@ -123,6 +175,17 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section (UI tests) */
+		DD0000000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000005 /* CaravanUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section (UI tests) */
 
 /* Begin XCBuildConfiguration section */
 		123400000000000000000002 /* Debug */ = {
@@ -192,9 +255,50 @@
 			};
 			name = Release;
 		};
+		123400000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.caravan.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Caravan;
+			};
+			name = Debug;
+		};
+		123400000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.caravan.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Caravan;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		123400000000000000000007 /* Build configuration list for PBXNativeTarget "CaravanUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				123400000000000000000008 /* Debug */,
+				123400000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		123400000000000000000001 /* Build configuration list for PBXNativeTarget "Caravan" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

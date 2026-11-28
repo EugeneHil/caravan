@@ -17,11 +17,17 @@ struct SheetPayload: Identifiable {
 /// where the backend answers an action with the next action.
 @MainActor
 final class AppState: ObservableObject, ActionHandling {
-    @Published var path: [ScreenRoute] = []
+    @Published var path: [ScreenRoute] = [] {
+        didSet {
+            if oldValue != path { requestTask?.cancel() }
+        }
+    }
     @Published var toast: String?
     @Published var sheet: SheetPayload?
 
     let client: CaravanAPIClient
+    private var requestTask: Task<Void, Never>?
+    private var toastTask: Task<Void, Never>?
     var openURL: (URL) -> Void = { _ in }
 
     init(baseURL: URL = URL(string: "http://127.0.0.1:8000")!) {
@@ -49,7 +55,8 @@ final class AppState: ObservableObject, ActionHandling {
                 openURL(url)
             }
         case "request":
-            Task { await performRequest(action) }
+            requestTask?.cancel()
+            requestTask = Task { await performRequest(action) }
         default:
             showToast("Unknown action: \(action.type)")
         }
@@ -58,19 +65,21 @@ final class AppState: ObservableObject, ActionHandling {
     private func performRequest(_ action: CaravanAction) async {
         do {
             let response = try await client.perform(action)
+            guard !Task.isCancelled else { return }
             handle(response)
         } catch {
+            guard !Task.isCancelled else { return }
             showToast("Backend error")
         }
     }
 
     private func showToast(_ text: String) {
+        toastTask?.cancel()
         toast = text
-        Task {
+        toastTask = Task {
             try? await Task.sleep(nanoseconds: 2_000_000_000)
-            if toast == text {
-                toast = nil
-            }
+            guard !Task.isCancelled else { return }
+            toast = nil
         }
     }
 }

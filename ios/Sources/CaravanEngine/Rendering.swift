@@ -106,11 +106,11 @@ public struct ElementView: View {
         case "divider":
             Divider()
         case "card":
-            cardBody(style)
+            tappableCard(cardBody(style))
         case "badge":
             badgeCapsule(element.text ?? element.badge ?? "")
         case "itemCard":
-            itemCardBody
+            tappableCard(itemCardBody)
         case "searchBar":
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
@@ -171,7 +171,7 @@ public struct ElementView: View {
 
     @ViewBuilder
     private var itemCardBody: some View {
-        let core = VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             AsyncImage(url: URL(string: element.imageUrl ?? "")) { phase in
                 if let image = phase.image {
                     image.resizable().scaledToFill()
@@ -205,15 +205,19 @@ public struct ElementView: View {
         .background(mapBackground("card"))
         .clipShape(RoundedRectangle(cornerRadius: 12))
 
+    }
+
+    @ViewBuilder
+    private func tappableCard<Content: View>(_ content: Content) -> some View {
         if let action = element.onTap {
             Button {
                 handler.handle(action)
             } label: {
-                core
+                content.contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         } else {
-            core
+            content
         }
     }
 

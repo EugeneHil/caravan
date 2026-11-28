@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, StrictBool
 
 from app import experiments
 from app.actions import handle_action
@@ -48,6 +49,10 @@ def get_experiment() -> dict:
     return {"enabled": experiments.enabled()}
 
 
+class ExperimentUpdate(BaseModel):
+    enabled: StrictBool
+
+
 @app.post("/admin/experiment")
-def set_experiment(payload: dict) -> dict:
-    return {"enabled": experiments.set_enabled(payload.get("enabled", False))}
+def set_experiment(payload: ExperimentUpdate) -> dict:
+    return {"enabled": experiments.set_enabled(payload.enabled)}

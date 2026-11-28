@@ -20,10 +20,9 @@ backend (FastAPI)                    iOS app
 
 ## iOS preview
 
-![Caravan's Guardian Graphite palette on the marketplace feed and listing detail](docs/caravan-guardian-graphite.png)
+![Caravan for iOS showing the marketplace feed and listing detail](docs/caravan-ios-preview.png)
 
-Illustrated preview of the server-driven feed and listing detail in the Guardian
-Graphite theme.
+Illustrated preview of the server-driven feed and listing detail.
 
 ## Quick start
 

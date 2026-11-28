@@ -9,12 +9,18 @@ struct ScreenContainer: View {
 
     @State private var screen: CaravanScreen?
     @State private var errorText: String?
+    @State private var refreshFailed = false
 
     var body: some View {
         Group {
             if let screen {
                 ScrollView {
                     ElementView(screen.body, handler: state)
+                }
+                .overlay(alignment: .top) {
+                    if refreshFailed {
+                        refreshFailureBanner
+                    }
                 }
                 .navigationTitle(screen.title)
                 .navigationBarTitleDisplayMode(.inline)
@@ -40,16 +46,36 @@ struct ScreenContainer: View {
             }
         }
         .task { await load() }
-        .refreshable { await load(showError: true) }
+        .refreshable {
+            await load(showError: true)
+        }
+    }
+
+    private var refreshFailureBanner: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "exclamationmark.arrow.circlepath")
+            Text("Refresh failed — check the backend")
+        }
+        .font(.caption.bold())
+        .foregroundColor(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Capsule().fill(Color.red.opacity(0.9)))
+        .padding(.top, 4)
+        .transition(.opacity)
     }
 
     private func load(showError: Bool = false) async {
         do {
             screen = try await state.load(route)
             errorText = nil
+            refreshFailed = false
         } catch {
-            if screen == nil || showError {
+            // A loaded screen stays visible; a refresh failure surfaces as a banner.
+            if screen == nil {
                 errorText = error.localizedDescription
+            } else if showError {
+                refreshFailed = true
             }
         }
     }

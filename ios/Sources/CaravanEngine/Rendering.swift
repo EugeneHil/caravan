@@ -50,6 +50,13 @@ public enum CaravanTheme {
         light: Color(red: 210 / 255, green: 210 / 255, blue: 215 / 255),
         dark: Color(red: 58 / 255, green: 58 / 255, blue: 60 / 255)
     )
+    /// Filled-button background — accent in light mode, a step deeper in dark
+    /// mode (#0869CC) so large filled areas sit calmer on dark surfaces.
+    public static let buttonFillDark = Color(red: 8 / 255, green: 105 / 255, blue: 204 / 255)
+    public static let buttonFill = dynamicColor(
+        light: Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255),
+        dark: buttonFillDark
+    )
 }
 
 /// Token font at a fixed size; `nil`/`.regular` weight produces the plain
@@ -102,7 +109,7 @@ public func mapBackground(_ name: String?) -> Color {
 }
 
 /// Token corner radii: sm 6, md 10, lg 14 — components use md by default.
-private enum Radius {
+enum Radius {
     static let sm = CGFloat(6)
     static let md = CGFloat(10)
     static let lg = CGFloat(14)
@@ -167,11 +174,13 @@ public struct ElementView: View {
                 if let action = element.onTap { handler.handle(action) }
             } label: {
                 Text(element.label ?? "Tap")
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 13, weight: .medium))
                     .foregroundColor(CaravanTheme.onAccent)
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(Capsule().fill(CaravanTheme.accent))
+                    .padding(.vertical, 8)
+                    .background(
+                        RoundedRectangle(cornerRadius: Radius.sm).fill(CaravanTheme.buttonFill)
+                    )
             }
             .padding(CGFloat(style?.padding ?? 0))
         case "spacer":

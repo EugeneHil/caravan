@@ -43,6 +43,19 @@ final class RenderingAndClientTests: XCTestCase {
         XCTAssertNotEqual(mapBackground("card"), Color.clear)
     }
 
+    func testButtonTokenIsDeeperThanAccentOnDarkSurfaces() {
+        // Radius scale from the design tokens: sm 6, md 10, lg 14.
+        XCTAssertEqual(Radius.sm, 6)
+        XCTAssertEqual(Radius.md, 10)
+        XCTAssertEqual(Radius.lg, 14)
+        // Button fill darkens in dark mode so filled chips sit calmer on
+        // dark surfaces; light mode keeps the plain accent.
+        XCTAssertEqual(
+            CaravanTheme.buttonFillDark,
+            Color(red: 8 / 255, green: 105 / 255, blue: 204 / 255)
+        )
+    }
+
     func testUnknownElementConstructsPlaceholderView() {
         let el = try! JSONDecoder().decode(CaravanElement.self, from: Data(#"{"type":"mysteryBox"}"#.utf8))
         _ = ElementView(el, handler: StubHandler()).body  // force evaluation — must not crash

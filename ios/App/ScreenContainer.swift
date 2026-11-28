@@ -39,12 +39,17 @@ struct ScreenContainer: View {
                         Task { await load() }
                     }
                     .buttonStyle(.borderedProminent)
+                    .tint(CaravanTheme.buttonFill)
                 }
                 .padding()
             } else {
                 ProgressView()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(CaravanTheme.background.ignoresSafeArea())
+        .toolbarBackground(CaravanTheme.background, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .task { await load() }
         .refreshable {
             await load(showError: true)

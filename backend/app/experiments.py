@@ -9,7 +9,7 @@ def enabled() -> bool:
 
 def set_enabled(value: bool) -> bool:
     global _enabled
-    _enabled = bool(value)
+    _enabled = value
     return _enabled
 
 

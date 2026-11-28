@@ -10,8 +10,11 @@ let package = Package(
     products: [
         .library(name: "CaravanEngine", targets: ["CaravanEngine"]),
     ],
+    dependencies: [
+        .package(url: "https://github.com/nalexn/ViewInspector.git", from: "0.10.0"),
+    ],
     targets: [
         .target(name: "CaravanEngine"),
-        .testTarget(name: "CaravanEngineTests", dependencies: ["CaravanEngine"]),
+        .testTarget(name: "CaravanEngineTests", dependencies: ["CaravanEngine", "ViewInspector"]),
     ]
 )

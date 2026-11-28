@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_feed_has_no_banner_by_default(client):
     screen = client.get("/screens/feed").json()
     assert "Experiment" not in str(screen["body"])
@@ -19,3 +22,22 @@ def test_experiment_changes_layout(client):
 
 def test_get_experiment_state(client):
     assert client.get("/admin/experiment").json() == {"enabled": False}
+
+
+@pytest.mark.parametrize("payload", [{}, {"enabled": "false"}, {"enabled": 0}, {"enabled": None}])
+def test_invalid_flag_preserves_state(client, payload):
+    client.post("/admin/experiment", json={"enabled": True}).raise_for_status()
+    assert client.post("/admin/experiment", json=payload).status_code == 422
+    assert client.get("/admin/experiment").json() == {"enabled": True}
+
+
+def test_disabling_restores_tappable_item_cards(client):
+    for enabled, expected_type in [(True, "card"), (False, "itemCard")]:
+        client.post("/admin/experiment", json={"enabled": enabled}).raise_for_status()
+        children = client.get("/screens/feed").json()["body"]["children"]
+        cards = [node for node in children if node["type"] == expected_type and "onTap" in node]
+        assert cards
+        for card in cards:
+            action = card["onTap"]
+            assert (action["type"], action["screen"]) == ("navigate", "item")
+            client.get("/screens/item", params=action["params"]).raise_for_status()

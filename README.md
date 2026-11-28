@@ -35,9 +35,13 @@ python3 -m venv .venv
 2. Pick an iPhone simulator, Run. The backend must be running first —
    the app talks to `http://127.0.0.1:8000`.
 
-On a physical device plain `http://` is blocked by App Transport Security:
-add `NSAppTransportSecurity → NSAllowsLocalNetworking = YES` to the app's
-Info.plist (or run the backend behind `https`).
+For a physical iPhone, pass a reachable HTTPS backend URL to
+`AppState(baseURL:)` in `CaravanApp.swift`. The simulator default
+(`127.0.0.1`) points back to the iPhone when running on the device.
+For local development, bind Uvicorn to the backend computer's LAN address
+with `--host <LAN-IP>` and allow connections to that port. For plain HTTP
+on a trusted LAN, configure local networking in the app's Info.plist and
+grant local network access when prompted.
 
 ## Demo script for the presenter
 
@@ -117,6 +121,6 @@ yet simply show the placeholder.
 ## Tests
 
 ```bash
-cd backend && .venv/bin/python -m pytest -q     # 13 tests
-cd ios && swift test                            # 7 tests
+cd backend && .venv/bin/python -m pytest -q
+cd ios && swift test
 ```

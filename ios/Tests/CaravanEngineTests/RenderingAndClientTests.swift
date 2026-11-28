@@ -1,4 +1,5 @@
 import SwiftUI
+import ViewInspector
 import XCTest
 @testable import CaravanEngine
 
@@ -10,6 +11,16 @@ private final class StubHandler: ActionHandling {
 }
 
 final class RenderingAndClientTests: XCTestCase {
+    @MainActor
+    func testCompactCardTapDispatchesItemNavigation() throws {
+        let json = #"{"type":"card","onTap":{"type":"navigate","screen":"item","params":{"id":"3"}},"children":[{"type":"row"}]}"#
+        let card = try JSONDecoder().decode(CaravanElement.self, from: Data(json.utf8))
+        let handler = StubHandler()
+        let view = ElementView(card, handler: handler)
+        try view.inspect().find(ViewType.Button.self).tap()
+        XCTAssertEqual(handler.handled, [try XCTUnwrap(card.onTap)])
+    }
+
     func testScreenURLBuildsQuery() {
         let url = screenURL(base: URL(string: "http://127.0.0.1:8000")!, id: "item", params: ["id": "3"])
         XCTAssertEqual(url.absoluteString, "http://127.0.0.1:8000/screens/item?id=3")

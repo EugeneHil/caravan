@@ -122,7 +122,7 @@ public struct ElementView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(Color.gray.opacity(0.15)))
         default:
-            placeholder
+            PlaceholderView(element: element)
         }
     }
 
@@ -218,9 +218,27 @@ public struct ElementView: View {
     }
 
     private var placeholder: some View {
+        PlaceholderView(element: element)
+    }
+}
+
+/// Visible placeholder for component types this client does not know:
+/// old clients degrade gracefully instead of crashing on new schemas.
+public struct PlaceholderView: View {
+    let element: CaravanElement
+
+    public init(element: CaravanElement) {
+        self.element = element
+    }
+
+    public var caption: String {
+        "Unknown: \(element.type)"
+    }
+
+    public var body: some View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle")
-            Text("Unknown: \(element.type)")
+            Text(caption)
                 .font(.caption)
         }
         .foregroundColor(.secondary)

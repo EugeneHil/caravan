@@ -23,6 +23,7 @@ final class RenderingAndClientTests: XCTestCase {
 
     func testUnknownElementConstructsPlaceholderView() {
         let el = try! JSONDecoder().decode(CaravanElement.self, from: Data(#"{"type":"mysteryBox"}"#.utf8))
-        _ = ElementView(el, handler: StubHandler())  // must not crash
+        _ = ElementView(el, handler: StubHandler()).body  // force evaluation — must not crash
+        XCTAssertEqual(PlaceholderView(element: el).caption, "Unknown: mysteryBox")
     }
 }

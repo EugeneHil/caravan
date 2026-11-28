@@ -18,6 +18,13 @@ backend (FastAPI)                    iOS app
 └─────────────────────┘           └────────────────────────┘
 ```
 
+## iOS preview
+
+![Caravan's Guardian Graphite palette on the marketplace feed and listing detail](docs/caravan-guardian-graphite.png)
+
+Illustrated preview of the server-driven feed and listing detail in the Guardian
+Graphite theme.
+
 ## Quick start
 
 **Backend** (Python 3.10+):
@@ -75,7 +82,7 @@ Components (the `type` field of a tree node):
 | `list`      | Lazy vertical stack                                               |
 | `text`      | Styled text (`style.font`, `weight`, `color`, `size`)             |
 | `image`     | Remote image with placeholder (`imageUrl`, sized via `style`)     |
-| `button`    | Accent capsule button, `onTap` action                             |
+| `button`    | Rounded filled button, `onTap` action                             |
 | `spacer`    | Flexible space                                                    |
 | `divider`   | Separator line                                                    |
 | `card`      | Rounded container, `style.background` (`card`, `accentSoft`)      |

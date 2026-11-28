@@ -37,23 +37,18 @@ final class RenderingAndClientTests: XCTestCase {
         XCTAssertEqual(mapFont(CaravanStyle(weight: "bold", size: 22)), Font.system(size: 22, weight: .bold))
     }
 
-    func testThemeUsesTokenAccent() {
-        XCTAssertEqual(CaravanTheme.accent, Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255))
+    func testDarkThemeUsesGraphiteColors() {
+        XCTAssertEqual(CaravanTheme.backgroundDark, Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255))
+        XCTAssertEqual(CaravanTheme.accentDark, Color(red: 118 / 255, green: 182 / 255, blue: 1))
+        XCTAssertEqual(CaravanTheme.buttonFillDark, Color(red: 53 / 255, green: 53 / 255, blue: 55 / 255))
         XCTAssertEqual(mapBackground("accentSoft"), CaravanTheme.accent.opacity(0.12))
         XCTAssertNotEqual(mapBackground("card"), Color.clear)
     }
 
-    func testButtonTokenIsDeeperThanAccentOnDarkSurfaces() {
-        // Radius scale from the design tokens: sm 6, md 10, lg 14.
+    func testCornerRadiusScale() {
         XCTAssertEqual(Radius.sm, 6)
         XCTAssertEqual(Radius.md, 10)
         XCTAssertEqual(Radius.lg, 14)
-        // Button fill darkens in dark mode so filled chips sit calmer on
-        // dark surfaces; light mode keeps the plain accent.
-        XCTAssertEqual(
-            CaravanTheme.buttonFillDark,
-            Color(red: 8 / 255, green: 105 / 255, blue: 204 / 255)
-        )
     }
 
     func testUnknownElementConstructsPlaceholderView() {

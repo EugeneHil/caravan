@@ -29,11 +29,15 @@ private func dynamicColor(light: Color, dark: Color) -> Color {
 #endif
 
 /// The design tokens the engine owns; everything else comes from the JSON.
-/// Values follow the company design system (light/dark pairs).
+/// The dark palette uses Guardian graphite surfaces and a soft blue accent.
 public enum CaravanTheme {
-    /// Accent — #0A84FF in both modes.
-    public static let accent = Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255)
-    /// Text/icons drawn on top of accent surfaces.
+    private static let accentLight = Color(red: 10 / 255, green: 132 / 255, blue: 1)
+    static let accentDark = Color(red: 118 / 255, green: 182 / 255, blue: 1)
+    static let backgroundDark = Color(red: 28 / 255, green: 28 / 255, blue: 30 / 255)
+
+    public static let accent = dynamicColor(light: accentLight, dark: accentDark)
+    public static let background = dynamicColor(light: .white, dark: backgroundDark)
+    /// Text and icons on filled buttons.
     public static let onAccent = Color.white
     /// Card/surface background — #F5F5F7 light, #2C2C2E dark.
     public static let surface = dynamicColor(
@@ -50,13 +54,9 @@ public enum CaravanTheme {
         light: Color(red: 210 / 255, green: 210 / 255, blue: 215 / 255),
         dark: Color(red: 58 / 255, green: 58 / 255, blue: 60 / 255)
     )
-    /// Filled-button background — accent in light mode, a step deeper in dark
-    /// mode (#0869CC) so large filled areas sit calmer on dark surfaces.
-    public static let buttonFillDark = Color(red: 8 / 255, green: 105 / 255, blue: 204 / 255)
-    public static let buttonFill = dynamicColor(
-        light: Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255),
-        dark: buttonFillDark
-    )
+    /// Filled-button background — blue in light mode and graphite in dark mode.
+    public static let buttonFillDark = Color(red: 53 / 255, green: 53 / 255, blue: 55 / 255)
+    public static let buttonFill = dynamicColor(light: accentLight, dark: buttonFillDark)
 }
 
 /// Token font at a fixed size; `nil`/`.regular` weight produces the plain

@@ -24,8 +24,6 @@ private struct RootView: View {
                 }
         }
         .onAppear { state.openURL = { environmentOpenURL($0) } }
-        .tint(CaravanTheme.accent)
-        .preferredColorScheme(.dark)  // dark-first, matching the design system identity
         .overlay(alignment: .bottom) { toastOverlay }
         .animation(.easeInOut(duration: 0.2), value: state.toast)
         .sheet(item: $state.sheet) { payload in
@@ -34,8 +32,13 @@ private struct RootView: View {
                     ElementView(payload.element, handler: state)
                         .padding()
                 }
+                .background(CaravanTheme.background.ignoresSafeArea())
+                .toolbarBackground(CaravanTheme.background, for: .navigationBar)
+                .toolbarBackground(.visible, for: .navigationBar)
             }
         }
+        .tint(CaravanTheme.accent)
+        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder

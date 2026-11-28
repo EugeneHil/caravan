@@ -98,12 +98,9 @@ def build_item_screen(item_id: str) -> dict:
     if item is None:
         raise KeyError(item_id)
 
-    children: list[dict] = [
-        {
-            "type": "image",
-            "imageUrl": item["image"],
-            "style": {"height": 220, "cornerRadius": 0},
-        },
+    # The hero image is full-bleed (body padding 0); every control below it
+    # lives in a padded column so margins match the feed screen.
+    controls: list[dict] = [
         {
             "type": "card",
             "children": [
@@ -155,6 +152,10 @@ def build_item_screen(item_id: str) -> dict:
                 }
             ],
         },
+    ]
+    if "badge" in item:
+        controls.append({"type": "badge", "text": item["badge"]})
+    controls.append(
         {
             "type": "button",
             "label": "Reveal phone",
@@ -162,10 +163,20 @@ def build_item_screen(item_id: str) -> dict:
                 "type": "request",
                 "payload": {"kind": "reveal_phone", "itemId": item["id"]},
             },
+        }
+    )
+    children: list[dict] = [
+        {
+            "type": "image",
+            "imageUrl": item["image"],
+            "style": {"height": 220, "cornerRadius": 0},
+        },
+        {
+            "type": "column",
+            "style": {"padding": 16, "spacing": 12},
+            "children": controls,
         },
     ]
-    if "badge" in item:
-        children.append({"type": "badge", "text": item["badge"]})
     return {
         "id": "item",
         "title": item["title"],

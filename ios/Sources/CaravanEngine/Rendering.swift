@@ -1,22 +1,88 @@
 import SwiftUI
 
-/// The one brand color the engine owns; everything else comes from the JSON.
+#if canImport(UIKit)
+import UIKit
+
+/// Light/dark adaptive color built from a pair of fixed colors.
+private func dynamicColor(light: Color, dark: Color) -> Color {
+    Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+    })
+}
+
+#elseif canImport(AppKit)
+import AppKit
+
+private func dynamicColor(light: Color, dark: Color) -> Color {
+    Color(nsColor: NSColor(name: nil) { appearance in
+        let isDark = appearance.bestMatch(from: [.darkAqua, .vibrantDark]) != nil
+        return isDark ? NSColor(dark) : NSColor(light)
+    })
+}
+
+#else
+
+private func dynamicColor(light: Color, dark: Color) -> Color {
+    light
+}
+
+#endif
+
+/// The design tokens the engine owns; everything else comes from the JSON.
+/// Values follow the company design system (light/dark pairs).
 public enum CaravanTheme {
-    public static let accent = Color.orange
+    /// Accent — #0A84FF in both modes.
+    public static let accent = Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255)
+    /// Text/icons drawn on top of accent surfaces.
+    public static let onAccent = Color.white
+    /// Card/surface background — #F5F5F7 light, #2C2C2E dark.
+    public static let surface = dynamicColor(
+        light: Color(red: 245 / 255, green: 245 / 255, blue: 247 / 255),
+        dark: Color(red: 44 / 255, green: 44 / 255, blue: 46 / 255)
+    )
+    /// Destructive accents — #D70015 light, #FF453A dark.
+    public static let danger = dynamicColor(
+        light: Color(red: 215 / 255, green: 0, blue: 21 / 255),
+        dark: Color(red: 1, green: 69 / 255, blue: 58 / 255)
+    )
+    /// Hairline borders — #D2D2D7 light, #3A3A3C dark.
+    public static let border = dynamicColor(
+        light: Color(red: 210 / 255, green: 210 / 255, blue: 215 / 255),
+        dark: Color(red: 58 / 255, green: 58 / 255, blue: 60 / 255)
+    )
+}
+
+/// Token font at a fixed size; `nil`/`.regular` weight produces the plain
+/// system font (SwiftUI treats it as a distinct, lighter representation).
+private func tokenFont(size: CGFloat, weight: Font.Weight?) -> Font {
+    switch weight {
+    case .some(let w) where w != .regular:
+        return .system(size: size, weight: w)
+    default:
+        return .system(size: size)
+    }
 }
 
 public func mapFont(_ style: CaravanStyle?) -> Font {
+    let weight: Font.Weight? = {
+        switch style?.weight {
+        case "bold": return .bold
+        case "regular": return .regular
+        default: return nil
+        }
+    }()
     if let size = style?.size {
-        return .system(size: size, weight: style?.weight == "bold" ? .bold : .regular)
+        return tokenFont(size: CGFloat(size), weight: weight)
     }
-    let base: Font
+    // Token type scale: title/headline 15 semibold, body 13, caption 11.
     switch style?.font {
-    case "title": base = .title
-    case "headline": base = .headline
-    case "caption": base = .caption
-    default: base = .body
+    case "title", "headline":
+        return tokenFont(size: 15, weight: weight ?? .semibold)
+    case "caption":
+        return tokenFont(size: 11, weight: weight)
+    default:
+        return tokenFont(size: 13, weight: weight)
     }
-    return style?.weight == "bold" ? base.bold() : base
 }
 
 public func mapColor(_ name: String?) -> Color {
@@ -29,10 +95,17 @@ public func mapColor(_ name: String?) -> Color {
 
 public func mapBackground(_ name: String?) -> Color {
     switch name {
-    case "card": return Color.gray.opacity(0.12)
-    case "accentSoft": return CaravanTheme.accent.opacity(0.15)
+    case "card": return CaravanTheme.surface
+    case "accentSoft": return CaravanTheme.accent.opacity(0.12)
     default: return .clear
     }
+}
+
+/// Token corner radii: sm 6, md 10, lg 14 — components use md by default.
+private enum Radius {
+    static let sm = CGFloat(6)
+    static let md = CGFloat(10)
+    static let lg = CGFloat(14)
 }
 
 private func mapAlignment(_ name: String?) -> HorizontalAlignment {
@@ -94,8 +167,8 @@ public struct ElementView: View {
                 if let action = element.onTap { handler.handle(action) }
             } label: {
                 Text(element.label ?? "Tap")
-                    .font(.body.bold())
-                    .foregroundColor(.white)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(CaravanTheme.onAccent)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
                     .background(Capsule().fill(CaravanTheme.accent))
@@ -116,11 +189,12 @@ public struct ElementView: View {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.secondary)
                 Text(element.placeholder ?? "Search")
+                    .font(mapFont(CaravanStyle(font: "body")))
                     .foregroundColor(.secondary)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.gray.opacity(0.15)))
+            .background(RoundedRectangle(cornerRadius: Radius.md).fill(CaravanTheme.surface))
         default:
             PlaceholderView(element: element)
         }
@@ -139,14 +213,14 @@ public struct ElementView: View {
             if let image = phase.image {
                 image.resizable().scaledToFill()
             } else {
-                Color.gray.opacity(0.15)
+                CaravanTheme.surface
             }
         }
         .frame(
             width: (style?.width).map { CGFloat($0) },
             height: (style?.height).map { CGFloat($0) } ?? 180
         )
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(style?.cornerRadius ?? 12)))
+        .clipShape(RoundedRectangle(cornerRadius: CGFloat(style?.cornerRadius ?? Radius.md)))
         .clipped()
     }
 
@@ -157,16 +231,16 @@ public struct ElementView: View {
         .padding(CGFloat(style?.padding ?? 12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(mapBackground(style?.background ?? "card"))
-        .clipShape(RoundedRectangle(cornerRadius: CGFloat(style?.cornerRadius ?? 12)))
+        .clipShape(RoundedRectangle(cornerRadius: CGFloat(style?.cornerRadius ?? Radius.md)))
     }
 
     private func badgeCapsule(_ text: String) -> some View {
         Text(text)
-            .font(.caption.bold())
+            .font(.system(size: 11, weight: .semibold))
             .foregroundColor(CaravanTheme.accent)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(Capsule().fill(CaravanTheme.accent.opacity(0.15)))
+            .background(Capsule().fill(CaravanTheme.accent.opacity(0.12)))
     }
 
     @ViewBuilder
@@ -176,13 +250,13 @@ public struct ElementView: View {
                 if let image = phase.image {
                     image.resizable().scaledToFill()
                 } else {
-                    Color.gray.opacity(0.15)
+                    CaravanTheme.surface
                 }
             }
             .frame(height: 180)
             .frame(maxWidth: .infinity)
             .clipped()
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: Radius.md))
             .overlay(alignment: .topLeading) {
                 if let badge = element.badge {
                     badgeCapsule(badge).padding(8)
@@ -190,23 +264,24 @@ public struct ElementView: View {
             }
 
             Text(element.title ?? "")
-                .font(.headline)
+                .font(mapFont(CaravanStyle(font: "headline")))
             Text(element.price ?? "")
-                .font(.title3.bold())
+                .font(mapFont(CaravanStyle(font: "title")))
                 .foregroundColor(CaravanTheme.accent)
             if let subtitle = element.subtitle {
                 Text(subtitle)
-                    .font(.caption)
+                    .font(mapFont(CaravanStyle(font: "caption")))
                     .foregroundColor(.secondary)
             }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(mapBackground("card"))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-
+        .clipShape(RoundedRectangle(cornerRadius: Radius.md))
     }
 
+    /// Wraps card content in a tap target when the backend declared an action,
+    /// and makes the whole surface hit-testable, not just the visible content.
     @ViewBuilder
     private func tappableCard<Content: View>(_ content: Content) -> some View {
         if let action = element.onTap {
@@ -219,10 +294,6 @@ public struct ElementView: View {
         } else {
             content
         }
-    }
-
-    private var placeholder: some View {
-        PlaceholderView(element: element)
     }
 }
 
@@ -243,14 +314,14 @@ public struct PlaceholderView: View {
         HStack(spacing: 8) {
             Image(systemName: "exclamationmark.triangle")
             Text(caption)
-                .font(.caption)
+                .font(mapFont(CaravanStyle(font: "caption")))
         }
         .foregroundColor(.secondary)
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [4]))
+            RoundedRectangle(cornerRadius: Radius.sm)
+                .strokeBorder(CaravanTheme.border, style: StrokeStyle(lineWidth: 1, dash: [4]))
         )
     }
 }

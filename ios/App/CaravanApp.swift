@@ -24,6 +24,7 @@ private struct RootView: View {
                 }
         }
         .onAppear { state.openURL = { environmentOpenURL($0) } }
+        .tint(CaravanTheme.accent)
         .overlay(alignment: .bottom) { toastOverlay }
         .animation(.easeInOut(duration: 0.2), value: state.toast)
         .sheet(item: $state.sheet) { payload in

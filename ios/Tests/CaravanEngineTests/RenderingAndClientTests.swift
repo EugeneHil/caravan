@@ -27,9 +27,20 @@ final class RenderingAndClientTests: XCTestCase {
     }
 
     func testStyleMapping() {
-        XCTAssertEqual(mapFont(CaravanStyle(font: "title")), Font.title)
-        XCTAssertEqual(mapFont(CaravanStyle(font: "body", weight: "bold")), Font.body.bold())
-        XCTAssertEqual(mapFont(nil), Font.body)
+        // Design-token type scale: title/headline 15 semibold, body 13, caption 11.
+        XCTAssertEqual(mapFont(CaravanStyle(font: "title")), Font.system(size: 15, weight: .semibold))
+        XCTAssertEqual(mapFont(CaravanStyle(font: "headline")), Font.system(size: 15, weight: .semibold))
+        XCTAssertEqual(mapFont(CaravanStyle(font: "body", weight: "bold")), Font.system(size: 13, weight: .bold))
+        XCTAssertEqual(mapFont(CaravanStyle(font: "caption")), Font.system(size: 11))
+        XCTAssertEqual(mapFont(nil), Font.system(size: 13))
+        XCTAssertEqual(mapFont(CaravanStyle(size: 22)), Font.system(size: 22))
+        XCTAssertEqual(mapFont(CaravanStyle(weight: "bold", size: 22)), Font.system(size: 22, weight: .bold))
+    }
+
+    func testThemeUsesTokenAccent() {
+        XCTAssertEqual(CaravanTheme.accent, Color(red: 10 / 255, green: 132 / 255, blue: 255 / 255))
+        XCTAssertEqual(mapBackground("accentSoft"), CaravanTheme.accent.opacity(0.12))
+        XCTAssertNotEqual(mapBackground("card"), Color.clear)
     }
 
     func testUnknownElementConstructsPlaceholderView() {

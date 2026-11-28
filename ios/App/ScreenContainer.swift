@@ -60,7 +60,7 @@ struct ScreenContainer: View {
         .foregroundColor(.white)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Capsule().fill(Color.red.opacity(0.9)))
+        .background(Capsule().fill(CaravanTheme.danger.opacity(0.9)))
         .padding(.top, 4)
         .transition(.opacity)
     }
